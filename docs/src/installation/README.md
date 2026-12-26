@@ -18,6 +18,14 @@ If you're a homebrew user, installing `spotifyd` is as easy as running
 brew install spotifyd
 ```
 
+## Windows
+
+Pre-built binaries for Windows can be found on the [releases page](https://github.com/mertcanbenli99/spotifyd/releases). Download the `.zip` archive, extract it and put `spotifyd.exe` in a location of your choice.
+
+Windows builds use the pure-Rust `rodio` audio backend (which outputs through WASAPI), so no additional software needs to be installed.
+
+If you'd rather build it yourself, head over to [building from source](./source.md).
+
 ## FreeBSD
 
 On FreeBSD, a package is available and can be installed with `pkg install spotifyd`.

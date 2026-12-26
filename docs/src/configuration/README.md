@@ -6,7 +6,7 @@ All configuration options can be specified directly as command line arguments or
 
 ## Config File
 
-`spotifyd` will look for its configuration at `/etc/spotifyd.conf`, `$XDG_CONFIG_PATH/spotifyd/spotifyd.conf` or if that is not set `~/.config/spotifyd/spotifyd.conf`. For other needs, you can point `spotifyd` to it's config file with the command line argument `--config-path <path-to-your-config>`.
+`spotifyd` will look for its configuration at `/etc/spotifyd.conf`, `$XDG_CONFIG_PATH/spotifyd/spotifyd.conf` or if that is not set `~/.config/spotifyd/spotifyd.conf`. On Windows, the configuration is read from `%APPDATA%\spotifyd\config\spotifyd.conf` instead. For other needs, you can point `spotifyd` to it's config file with the command line argument `--config-path <path-to-your-config>`.
 
 You can start with the following documented config as an example and read through the subpages of this section:
 ```toml

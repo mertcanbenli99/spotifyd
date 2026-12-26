@@ -17,6 +17,21 @@ You can also compile `spotifyd` yourself, allowing you to tailor it perfectly to
 | Debian          | libasound2-dev libssl-dev libpulse-dev libdbus-1-dev |
 | Arch            | base-devel alsa-lib libogg libpulse dbus             |
 | macOS           | dbus pkg-config portaudio                            |
+| Windows         | MSVC C++ Build Tools (see below)                     |
+
+### Windows build requirements
+
+On Windows, no additional libraries are needed when building with the `rodio` audio backend: the audio output uses WASAPI and TLS is provided by the Windows-native SChannel implementation, so everything is either pure Rust or part of the operating system.
+
+You do however need a C/C++ toolchain for some dependencies, which is part of the [Visual Studio Build Tools](https://visualstudio.microsoft.com/downloads/#build-tools-for-visual-studio-2022). When installing, select the "Desktop development with C++" workload (only the MSVC compiler and Windows SDK components are strictly required).
+
+As the default features target Linux-only audio backends, Windows builds need to override the feature selection:
+
+```console
+cargo build --release --locked --no-default-features --features rodio_backend
+```
+
+This will build the binary and leave the result at `.\target\release\spotifyd.exe`.
 
 If you're building on a non-standard target, for example the RaspberryPi, you might need an additional `libclang-dev` and `cmake` package for one of our dependencies. Details can be found on [this page](https://aws.github.io/aws-lc-rs/requirements/linux.html).
 

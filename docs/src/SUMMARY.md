@@ -13,6 +13,7 @@
 - [Advanced Setup](./advanced/README.md)
   - [Running as systemd service](./advanced/systemd.md)
   - [Running as launchd service](./advanced/launchd.md)
+  - [Running on Windows](./advanced/windows.md)
   - [Using D-Bus to control `spotifyd`](./advanced/dbus.md)
   - [MPRIS on headless systems](./advanced/mpris.md)
   - [Extending spotifyd with hooks](./advanced/hooks.md)
