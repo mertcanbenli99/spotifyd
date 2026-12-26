@@ -55,6 +55,9 @@ pledge = "0.4.2"
 [target.'cfg(not(any(target_arch = "aarch64", target_arch = "x86_64")))'.dependencies]
 aws-lc-rs = { version = "1.12.6", features = ["bindgen"] }
 
+[target."cfg(windows)".dependencies]
+windows-sys = { version = "0.61.2", features = ["Win32_System_Threading", "Win32_Foundation"] }
+
 [dev-dependencies]
 env_logger = "0.11"
 
@@ -86,13 +89,14 @@ assets = [
 [profile.release]
 lto = true
 
-##### uncomment to test the newest librespot git version
-# [patch.crates-io]
-# librespot-audio = { git = "https://github.com/librespot-org/librespot" }
-# librespot-playback = {  git = "https://github.com/librespot-org/librespot" }
-# librespot-core = { git = "https://github.com/librespot-org/librespot" }
-# librespot-discovery = { git = "https://github.com/librespot-org/librespot" }
-# librespot-connect = { git = "https://github.com/librespot-org/librespot" }
-# librespot-metadata = { git = "https://github.com/librespot-org/librespot" }
-# librespot-protocol = { git = "https://github.com/librespot-org/librespot" }
-# librespot-oauth = { git = "https://github.com/librespot-org/librespot" }
+##### use the librespot git version: the 0.8.0 release lacks the fix for
+##### Spotify's audio key rate-limiting (librespot-org/librespot#1649)
+[patch.crates-io]
+librespot-audio = { git = "https://github.com/librespot-org/librespot", rev = "d3d80a0373bebf3631eafa48ff3e629b126c3981" }
+librespot-playback = { git = "https://github.com/librespot-org/librespot", rev = "d3d80a0373bebf3631eafa48ff3e629b126c3981" }
+librespot-core = { git = "https://github.com/librespot-org/librespot", rev = "d3d80a0373bebf3631eafa48ff3e629b126c3981" }
+librespot-discovery = { git = "https://github.com/librespot-org/librespot", rev = "d3d80a0373bebf3631eafa48ff3e629b126c3981" }
+librespot-connect = { git = "https://github.com/librespot-org/librespot", rev = "d3d80a0373bebf3631eafa48ff3e629b126c3981" }
+librespot-metadata = { git = "https://github.com/librespot-org/librespot", rev = "d3d80a0373bebf3631eafa48ff3e629b126c3981" }
+librespot-protocol = { git = "https://github.com/librespot-org/librespot", rev = "d3d80a0373bebf3631eafa48ff3e629b126c3981" }
+librespot-oauth = { git = "https://github.com/librespot-org/librespot", rev = "d3d80a0373bebf3631eafa48ff3e629b126c3981" }
