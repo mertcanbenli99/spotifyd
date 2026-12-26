@@ -104,9 +104,29 @@ jobs:
         with:
           name: spotifyd-${{ matrix.os }}-${{ matrix.arch }}-${{ matrix.artifact_type }}
           path: target/${{ matrix.target }}/release/spotifyd
+  build-windows:
+    name: Building windows-x86_64
+    runs-on: windows-latest
+    steps:
+      - name: Checking out sources
+        uses: actions/checkout@v4
+      - name: Installing Rust toolchain
+        uses: actions-rs/toolchain@v1
+        with:
+          toolchain: stable
+          override: true
+      - name: Build
+        # Windows builds use the pure-Rust rodio backend (WASAPI output)
+        # and the OS-native SChannel TLS implementation.
+        run: cargo build --locked --release --no-default-features --features rodio_backend
+      - name: Uploading artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: spotifyd-windows-x86_64
+          path: target/release/spotifyd.exe
   release: # only runs when a version tag is pushed
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    needs: [build, build-windows]
     runs-on: ubuntu-latest
     steps:
       - name: Downloading artifacts # download all binaries
@@ -118,8 +138,13 @@ jobs:
           do
             pushd $artifact_dir
             artifact_name=$(basename $artifact_dir)
-            tar czvf $artifact_name.tar.gz spotifyd
-            shasum -a 512 $artifact_name.tar.gz > $artifact_name.sha512
+            if [ -f spotifyd.exe ]; then
+              zip $artifact_name.zip spotifyd.exe
+              shasum -a 512 $artifact_name.zip > $artifact_name.sha512
+            else
+              tar czvf $artifact_name.tar.gz spotifyd
+              shasum -a 512 $artifact_name.tar.gz > $artifact_name.sha512
+            fi
             popd
           done
       - name: Releasing assets
@@ -127,6 +152,7 @@ jobs:
         with:
           files: |
             **/*.tar.gz
+            **/*.zip
             **/*.sha512
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

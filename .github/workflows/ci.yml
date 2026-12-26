@@ -1,6 +1,12 @@
 name: Continuous Integration
 
 on:
+  push:
+    paths:
+      - '**.rs'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'contrib/spotifyd.conf'
   pull_request:
     paths:
       - '**.rs'
@@ -57,12 +63,14 @@ jobs:
     strategy:
       matrix:
         rust: [stable, 1.88]
-        os: [macos-latest, ubuntu-latest]
+        os: [macos-latest, ubuntu-latest, windows-latest]
         include:
           - os: macos-latest
             features: portaudio_backend,rodio_backend
           - os: ubuntu-latest
             features: alsa_backend,rodio_backend,dbus_mpris
+          - os: windows-latest
+            features: rodio_backend
 
     steps:
       - name: Installing Rust toolchain
