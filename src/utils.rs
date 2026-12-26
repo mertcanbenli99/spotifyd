@@ -72,12 +72,15 @@ fn get_shell_ffi() -> Option<String> {
 
 #[cfg(target_os = "windows")]
 fn get_shell_ffi() -> Option<String> {
-    Some(String::from("cmd"))
+    // COMSPEC is the closest equivalent to the SHELL variable on unix systems.
+    env::var("COMSPEC")
+        .ok()
+        .or_else(|| Some(String::from("cmd")))
 }
 
 pub(crate) fn get_shell() -> Option<String> {
     let shell = env::var("SHELL").ok().or_else(get_shell_ffi);
-    trace!("Found user shell: {:?}", &shell);
+    trace!("Found user shell: {:?}", shell);
 
     shell
 }

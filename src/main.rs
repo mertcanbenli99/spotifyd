@@ -27,6 +27,8 @@ mod oauth;
 mod process;
 mod setup;
 mod utils;
+#[cfg(target_os = "windows")]
+mod windows_daemon;
 
 enum LogTarget {
     Terminal,
@@ -141,7 +143,7 @@ fn run_daemon(mut cli_config: CliConfig) -> eyre::Result<()> {
         }
         #[cfg(target_os = "windows")]
         {
-            if std::env::var("SPOTIFYD_CHILD").is_ok() {
+            if cli_config.daemon_child {
                 LogTarget::Syslog
             } else {
                 LogTarget::Terminal
@@ -154,7 +156,7 @@ fn run_daemon(mut cli_config: CliConfig) -> eyre::Result<()> {
     cli_config
         .load_config_file_values()
         .wrap_err("could not load the config file")?;
-    trace!("{:?}", &cli_config);
+    trace!("{:?}", cli_config);
 
     // Returns the old SpotifydConfig struct used within the rest of the daemon.
     let internal_config = config::get_internal_config(cli_config);
@@ -175,21 +177,15 @@ fn run_daemon(mut cli_config: CliConfig) -> eyre::Result<()> {
         }
         #[cfg(target_os = "windows")]
         {
-            use std::os::windows::process::CommandExt;
-            use std::process::{Command, exit};
-
-            let mut args = std::env::args().collect::<Vec<_>>();
-            args.remove(0);
-            args.push("--no-daemon".to_string());
-
-            Command::new(std::env::current_exe().unwrap())
-                .args(args)
-                .env("SPOTIFYD_CHILD", "1")
-                .creation_flags(8 /* DETACHED_PROCESS */)
-                .spawn()
-                .expect("Couldn't spawn daemon");
-
-            exit(0);
+            match windows_daemon::spawn_detached() {
+                Ok(()) => {
+                    info!("Detached from shell, now running in background.");
+                    std::process::exit(0);
+                }
+                Err(e) => {
+                    return Err(e).wrap_err("something went wrong while daemonizing");
+                }
+            }
         }
     }
 

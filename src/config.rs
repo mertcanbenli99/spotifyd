@@ -21,13 +21,9 @@ use serde::{
     de::{self, Error, Unexpected},
 };
 use sha1::{Digest, Sha1};
-use std::{
-    borrow::Cow,
-    convert::TryInto,
-    fs,
-    path::{Path, PathBuf},
-    str::FromStr,
-};
+#[cfg(unix)]
+use std::path::Path;
+use std::{borrow::Cow, convert::TryInto, fs, path::PathBuf, str::FromStr};
 use url::Url;
 
 const CONFIG_FILE_NAME: &str = "spotifyd.conf";
@@ -231,6 +227,12 @@ pub struct CliConfig {
     /// If set, starts spotifyd without detaching
     #[arg(long)]
     pub no_daemon: bool,
+
+    /// Internal marker for the detached daemon child process, not meant to
+    /// be passed manually
+    #[cfg(windows)]
+    #[arg(long, hide = true)]
+    pub daemon_child: bool,
 
     /// Path to PID file.
     #[cfg(unix)]
@@ -471,7 +473,7 @@ impl CliConfig {
                 return Ok(());
             }
         };
-        info!("Loading config from {:?}", &config_file_path);
+        info!("Loading config from {:?}", config_file_path);
 
         let content = match fs::read_to_string(config_file_path) {
             Ok(s) => s,
@@ -598,19 +600,24 @@ impl SharedConfigValues {
 }
 
 pub(crate) fn get_config_file() -> Option<PathBuf> {
-    let etc_conf = format!("/etc/{CONFIG_FILE_NAME}");
     let dirs = directories::ProjectDirs::from("", "", "spotifyd")?;
     let mut path = dirs.config_dir().to_path_buf();
     path.push(CONFIG_FILE_NAME);
 
     if path.exists() {
-        Some(path)
-    } else if Path::new(&etc_conf).exists() {
-        let path: PathBuf = etc_conf.into();
-        Some(path)
-    } else {
-        None
+        return Some(path);
     }
+
+    // The system-wide config location only makes sense on unix-like systems.
+    #[cfg(unix)]
+    {
+        let etc_conf = format!("/etc/{CONFIG_FILE_NAME}");
+        if Path::new(&etc_conf).exists() {
+            return Some(etc_conf.into());
+        }
+    }
+
+    None
 }
 
 fn device_id(name: &str) -> String {
