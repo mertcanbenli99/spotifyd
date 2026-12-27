@@ -62,7 +62,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        rust: [stable, 1.88]
+        rust: [stable, 1.89]
         os: [macos-latest, ubuntu-latest, windows-latest]
         include:
           - os: macos-latest
