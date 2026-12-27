@@ -295,6 +295,13 @@ mod tests {
         assert_eq!(shell_command_flag("cmd"), "/C");
         assert_eq!(shell_command_flag("cmd.exe"), "/C");
         assert_eq!(shell_command_flag("CMD.EXE"), "/C");
+    }
+
+    // Path::file_name uses the host separators, so a windows-style path is
+    // only split into components when running on windows.
+    #[cfg(windows)]
+    #[test]
+    fn test_shell_command_flag_windows_path() {
         assert_eq!(shell_command_flag(r"C:\Windows\System32\cmd.exe"), "/C");
     }
 }
